@@ -4,18 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bridge — Indie Nollywood, curated</title>
-  <meta name="description" content="Bridge is a curated home for independent Nigerian films. Every play counts toward the filmmaker's YouTube views.">
+  <meta name="description" content="Watch independent Nigerian films free on Bridge. Every play streams from the filmmaker's own YouTube channel, so the views and earnings stay with them.">
   <meta name="theme-color" content="#0a0a0a">
+  <!-- Site address: tools/set-domain.py changes every copy of it when you move to your own domain. -->
+  <link rel="canonical" href="https://gh0stfish.github.io/Bridge-web/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Bridge">
+  <meta property="og:title" content="Bridge — Indie Nollywood, curated">
+  <meta property="og:description" content="Independent Nigerian films, free to watch. Every play counts as a view on the filmmaker's own YouTube channel.">
+  <meta property="og:url" content="https://gh0stfish.github.io/Bridge-web/">
+  <meta property="og:image" content="https://gh0stfish.github.io/Bridge-web/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bridge: independent Nigerian films, free to watch">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <!-- Analytics and ads: fill in js/config.js. Nothing loads while it is empty. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="preview-banner" role="note">
-    <strong>Preview:</strong> the films, cast and studios shown are example listings that demo how your film would appear on Bridge. <a href="#/filmmakers">Get your film on Bridge</a>
-  </div>
   <header class="site-header">
     <div class="header-inner">
       <a href="#/" class="logo" aria-label="Bridge home">
@@ -45,11 +58,18 @@
       <div class="footer-links">
         <a href="#/browse">Browse all films</a>
         <a href="#/filmmakers">Get your film on Bridge</a>
+        <a href="#/contact">Contact</a>
+      </div>
+      <div class="footer-links">
+        <a href="privacy.html">Privacy policy</a>
+        <a href="terms.html">Terms of use</a>
       </div>
     </div>
     <p class="fine-print">© <span id="year"></span> Bridge. All films remain the property of their creators.</p>
   </footer>
 
+  <script src="js/config.js"></script>
+  <script src="js/site.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
 </body>

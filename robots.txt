@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gh0stfish.github.io/Bridge-web/sitemap.xml

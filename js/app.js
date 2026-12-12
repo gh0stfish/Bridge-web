@@ -8,6 +8,8 @@
      #/creator/:id          filmmaker / studio channel
      #/collection/:id
      #/filmmakers           pitch page for creators
+   Privacy and terms are plain pages (privacy.html, terms.html)
+   so search engines and ad networks can read them.
    ========================================================== */
 (function () {
   "use strict";
@@ -157,6 +159,8 @@
       ${DATA.collections.slice(0, 1).map(collectionRow).join("")}
       ${row("Just added", newest, "#/browse?sort=newest")}
 
+      <div class="wrap ad-home" id="ad-home" hidden></div>
+
       <section class="section wrap">
         <div class="section-head"><h2>Browse by genre</h2><a href="#/browse">All films</a></div>
         <div class="chips">${allGenres.map(([g, n]) => chipLink(g, `#/browse?genre=${encodeURIComponent(g)}`, n)).join("")}</div>
@@ -185,6 +189,7 @@
       </section>`;
 
     renderHero(heroList, 0);
+    if (window.BridgeSite) window.BridgeSite.homeAd(document.getElementById("ad-home"));
   }
 
   function collectionRow(c) {
@@ -197,8 +202,9 @@
     const f = list[i % list.length];
     const bg = f.poster || (f.ytId ? `https://i.ytimg.com/vi/${f.ytId}/maxresdefault.jpg` : "");
     const [a, b] = warm(f.id);
+    const glow = `radial-gradient(circle at 75% 35%, ${b} 0%, ${a} 45%, #0a0a0a 80%)`;
     el.innerHTML = `
-      <div class="hero-bg" style="background-image:${bg ? `url('${bg}'), ` : ""}radial-gradient(circle at 75% 35%, ${b} 0%, ${a} 45%, #0a0a0a 80%)"></div>
+      <div class="hero-bg" style="background-image:${bg ? `url('${bg}'), ` : ""}${glow}"></div>
       <div class="wrap" style="width:100%">
         <div class="hero-content">
           <span class="eyebrow">Featured on Bridge</span>
@@ -209,11 +215,23 @@
             <a class="btn btn-primary" href="#/film/${esc(f.id)}?play=1">${ICON.play} Watch now</a>
             <a class="btn btn-ghost" href="#/film/${esc(f.id)}">${ICON.info} Details</a>
           </div>
-          ${list.length > 1 ? `<div class="chips" style="margin-top:22px" role="tablist" aria-label="Featured films">
-            ${list.map((x, j) => `<button class="chip ${j === i % list.length ? "on" : ""}" data-hero="${j}" role="tab" aria-selected="${j === i % list.length}" style="height:8px;width:${j === i % list.length ? 28 : 8}px;padding:0" aria-label="${esc(x.title)}"></button>`).join("")}
+          ${list.length > 1 ? `<div class="hero-dots" aria-label="Featured films">
+            ${list.map((x, j) => `<button class="hero-dot ${j === i % list.length ? "on" : ""}" data-hero="${j}" aria-current="${j === i % list.length}" aria-label="Show ${esc(x.title)}"></button>`).join("")}
           </div>` : ""}
         </div>
       </div>`;
+    // YouTube has no large thumbnail for some videos and sends a small grey placeholder instead.
+    // Check first, and fall back to the standard thumbnail so the hero never shows a grey box.
+    if (!f.poster && f.ytId) {
+      const probe = new Image();
+      const useHq = () => {
+        const bgEl = el.querySelector(".hero-bg");
+        if (bgEl) bgEl.style.backgroundImage = `url('https://i.ytimg.com/vi/${f.ytId}/hqdefault.jpg'), ${glow}`;
+      };
+      probe.onload = () => { if (probe.naturalWidth <= 120) useHq(); };
+      probe.onerror = useHq;
+      probe.src = bg;
+    }
     el.querySelectorAll("[data-hero]").forEach((btn) =>
       btn.addEventListener("click", () => { renderHero(list, +btn.dataset.hero); }));
     clearTimeout(heroTimer);
@@ -403,6 +421,7 @@
       referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       <button class="player-close" type="button" aria-label="Exit full screen">${ICON.close}</button>`;
     p.querySelector(".player-close").addEventListener("click", exitBigScreen);
+    if (window.BridgeSite) window.BridgeSite.event("play_film", { film_id: f.id, film_title: f.title, creator: f.creator });
   }
 
   /* ---------- Full screen on play ----------
@@ -502,23 +521,52 @@
     setTitle(col.title);
   }
 
+  const CONTACT = (window.BRIDGE_CONFIG && window.BRIDGE_CONFIG.contactEmail) || "zobiuwo@gmail.com";
+  function mailto(subject) { return `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`; }
+
   function viewFilmmakers() {
+    const faq = [
+      ["Do I give up any rights to my film?",
+        "No. Bridge takes no rights, no ownership and no exclusivity. Your film stays on your YouTube channel, and you can show it anywhere else you like."],
+      ["Who gets the views and the money?",
+        "You do. Bridge plays your film with YouTube's own player, so every play counts as a view on your channel. Any ads YouTube shows in your video are paid to you through YouTube, as usual. Bridge takes no fee and no cut."],
+      ["Does Bridge copy or re-upload my film?",
+        "No. Bridge never downloads, copies or re-uploads anything. If you delete the video or make it private on YouTube, it stops playing on Bridge too."],
+      ["Will Bridge put ads on my film?",
+        "Never inside or over your video. Bridge may show its own small ads or sponsors on its own pages, such as the home page, to keep the site free. Those ads are Bridge's, and they don't touch your YouTube earnings."],
+      ["Can I take my film down?",
+        "Yes, any time and for any reason. Email us and we take it off the same day."],
+      ["Will Bridge ever pay filmmakers?",
+        "That's the plan as Bridge grows. If Bridge ever hosts films itself or shares income with filmmakers, we will put the terms in a written agreement first. Nothing changes for your film unless you sign it."],
+      ["How do I get my film on Bridge?",
+        "Email us your YouTube link, a one-line synopsis and your main cast. Check that embedding is turned on for the video (YouTube Studio, then the video's Details, Show more, Allow embedding)."],
+    ];
     app.innerHTML = `
       <div class="wrap">
         <div class="page-head">
           <span class="eyebrow">For filmmakers</span>
           <h1>Your film. Your channel. A bigger audience.</h1>
-          <p>Bridge is a curated home for independent Nigerian cinema. We don't host or re-upload your work: your film plays from your own YouTube channel, so every view, like and subscriber stays yours.</p>
+          <p>Bridge is a free, curated home for independent Nigerian films. We don't host or re-upload your work: your film plays from your own YouTube channel, so every view, like and subscriber stays yours.</p>
         </div>
         <div class="pitch">
-          <div class="pitch-item"><div class="num">01</div><h3>You keep the views</h3><p>Films are embedded straight from YouTube. A play on Bridge counts as a view on your video.</p></div>
-          <div class="pitch-item"><div class="num">02</div><h3>Get discovered</h3><p>We curate and tag every film by genre, language, cast and collection, so the right audience finds it.</p></div>
-          <div class="pitch-item"><div class="num">03</div><h3>Credit where it's due</h3><p>Your cast, director and studio get their own pages, with a Subscribe button pointing to your channel.</p></div>
+          <div class="pitch-item"><div class="num">01</div><h3>You keep your rights</h3><p>Bridge takes no rights and no exclusivity. Your film is still yours, on your channel.</p></div>
+          <div class="pitch-item"><div class="num">02</div><h3>You keep the views and earnings</h3><p>Plays on Bridge count on your YouTube video, and YouTube's ad money in your video stays with you.</p></div>
+          <div class="pitch-item"><div class="num">03</div><h3>Get discovered</h3><p>Every film is tagged by genre, language and cast, and your studio gets its own page with a Subscribe button.</p></div>
           <div class="pitch-item"><div class="num">04</div><h3>Leave any time</h3><p>Nothing is exclusive. Ask and we remove your film the same day.</p></div>
         </div>
-        <div class="cta-band">
-          <div><h2>Want your film on Bridge?</h2><p>Send us your YouTube link, a short synopsis, and your cast list. Make sure embedding is turned on for the video.</p></div>
-          <a class="btn" href="mailto:zobiuwo@gmail.com?subject=Bridge%20submission">Submit your film</a>
+
+        <section class="section faq">
+          <div class="section-head"><h2>Questions filmmakers ask</h2></div>
+          ${faq.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+        </section>
+
+        <div class="cta-band" id="contact">
+          <div><h2>Get in touch</h2><p>Send your YouTube link to get listed, ask for a film to come down, or ask us anything. We read every email at ${esc(CONTACT)}.</p></div>
+          <div class="actions">
+            <a class="btn" href="${mailto("Bridge: submit my film")}">Submit your film</a>
+            <a class="btn btn-dark-ghost" href="${mailto("Bridge: take down my film")}">Take a film down</a>
+            <a class="btn btn-dark-ghost" href="${mailto("Bridge: question")}">Ask a question</a>
+          </div>
         </div>
       </div>`;
     setTitle("For Filmmakers");
@@ -543,7 +591,7 @@
 
     document.querySelectorAll("[data-nav]").forEach((a) => {
       const key = parts[0] || "home";
-      a.classList.toggle("active", a.dataset.nav === key);
+      a.classList.toggle("active", a.dataset.nav === key || (key === "contact" && a.dataset.nav === "filmmakers"));
     });
 
     switch (parts[0]) {
@@ -554,10 +602,15 @@
       case "creator": viewCreator(parts[1]); break;
       case "collection": viewCollection(parts[1]); break;
       case "filmmakers": viewFilmmakers(); break;
+      case "contact": viewFilmmakers(); break;
+      case "privacy": location.replace("privacy.html"); return;
+      case "terms": location.replace("terms.html"); return;
       default: viewNotFound();
     }
     window.scrollTo(0, 0);
     app.focus({ preventScroll: true });
+    if (parts[0] === "contact") document.getElementById("contact").scrollIntoView();
+    if (window.BridgeSite) window.BridgeSite.pageView();
   }
 
   /* ---------- Global wiring ---------- */
@@ -579,6 +632,14 @@
     } else {
       const f = filmById.get(img.dataset.gen);
       if (f) img.outerHTML = genPoster(f);
+    }
+  }, true);
+
+  document.addEventListener("load", (e) => {
+    const img = e.target;
+    if (img instanceof HTMLImageElement && img.classList.contains("thumb") && img.dataset.fallback && img.naturalWidth <= 120) {
+      img.src = img.dataset.fallback;
+      img.dataset.fallback = "";
     }
   }, true);
 
