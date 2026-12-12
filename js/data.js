@@ -48,14 +48,6 @@ window.BRIDGE_DATA = {
       bio: "Yoruba film production company and YouTube channel."
     },
     {
-      id: "v6-media-tv",
-      name: "V6 Media TV",
-      location: "",
-      youtube: "https://www.youtube.com/@V6MEDIATV",
-      avatar: "",
-      bio: "Nollywood film channel on YouTube."
-    },
-    {
       id: "nollytouch-studios",
       name: "Nollytouch Studios",
       location: "",
@@ -369,22 +361,6 @@ window.BRIDGE_DATA = {
       featured: false,
       youtube: "https://www.youtube.com/watch?v=dY0-JdTU91o",
       synopsis: "A Yoruba film starring Ayo Olaiya, Abebi and Okele."
-    },
-    {
-      id: "love-is-a-lie",
-      title: "Love Is a Lie",
-      year: 2026,
-      runtime: 64,
-      rating: "",
-      languages: ["English"],
-      genres: ["Drama", "Romance"],
-      cast: ["Temitope Aremu", "Oghenetega Igho", "Maureen Vincent"],
-      director: "",
-      creator: "v6-media-tv",
-      collections: [],
-      featured: false,
-      youtube: "https://www.youtube.com/watch?v=lGrJNxS252c",
-      synopsis: "A Nollywood romantic drama starring Temitope Aremu and Oghenetega Igho."
     },
     {
       id: "when-love-hurts",
