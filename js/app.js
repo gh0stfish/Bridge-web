@@ -84,6 +84,7 @@
   function warm(seed) { return WARM[hash(seed) % WARM.length]; }
 
   const ICON = {
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
     yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/></svg>',
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -393,12 +394,65 @@
 
   function startPlayer(f) {
     const p = document.getElementById("player");
+    // Go full screen first, while we still hold the click/tap: browsers only allow it from a user gesture.
+    enterBigScreen(p);
     // Standard youtube.com embed (not -nocookie) so plays are attributed to the creator's channel.
     // referrerpolicy is required: YouTube refuses embeds that send no Referer.
     p.innerHTML = `<iframe src="https://www.youtube.com/embed/${f.ytId}?autoplay=1&rel=0&playsinline=1"
-      title="${esc(f.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      title="${esc(f.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      <button class="player-close" type="button" aria-label="Exit full screen">${ICON.close}</button>`;
+    p.querySelector(".player-close").addEventListener("click", exitBigScreen);
   }
+
+  /* ---------- Full screen on play ----------
+     1. Real full screen on the player (computers, Android, iPad).
+     2. On phones, also lock to landscape where the browser allows it (Android Chrome and most Android browsers).
+     3. Where full screen isn't available or is refused (iPhone Safari), fill the window with the
+        player instead ("theater" mode). iPhone users can still turn the phone or use YouTube's own
+        full screen button inside the player. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function canFullscreen(el) {
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+      (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function enterBigScreen(el) {
+    if (!el) return;
+    if (!canFullscreen(el)) return enterTheater(el);
+    let req;
+    try {
+      req = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : el.webkitRequestFullscreen();
+    } catch (e) { return enterTheater(el); }
+    Promise.resolve(req).then(lockLandscape, () => enterTheater(el));
+  }
+  function lockLandscape() {
+    const o = screen.orientation;
+    const phone = window.matchMedia("(pointer: coarse)").matches;
+    if (phone && o && typeof o.lock === "function") o.lock("landscape").catch(() => {});
+  }
+  function enterTheater(el) {
+    el.classList.add("is-theater");
+    document.documentElement.classList.add("theater-open");
+  }
+  function exitTheater() {
+    document.querySelectorAll(".player.is-theater").forEach((el) => el.classList.remove("is-theater"));
+    document.documentElement.classList.remove("theater-open");
+  }
+  function exitBigScreen() {
+    exitTheater();
+    if (fsElement()) {
+      const done = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      Promise.resolve(done).catch(() => {});
+    }
+  }
+  function onFullscreenChange() {
+    if (!fsElement() && screen.orientation && screen.orientation.unlock) {
+      try { screen.orientation.unlock(); } catch (e) { /* not locked */ }
+    }
+  }
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") exitTheater(); });
 
   function viewPerson(s) {
     const p = people.get(s);
@@ -481,6 +535,7 @@
 
   function route() {
     clearTimeout(heroTimer);
+    exitBigScreen(); // leaving a film page closes its full screen player
     const raw = location.hash.replace(/^#/, "") || "/";
     const [path, query = ""] = raw.split("?");
     const params = new URLSearchParams(query);

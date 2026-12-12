@@ -225,6 +225,27 @@ select.field { flex: 0 1 auto; padding-right: 8px; }
   background: linear-gradient(0deg, rgba(0,0,0,.85), rgba(0,0,0,0));
   text-align: left;
 }
+/* Full screen on play */
+.player-close {
+  display: none; position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right));
+  z-index: 2; width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 9px;
+  background: rgba(0,0,0,.6); color: #fff; cursor: pointer;
+}
+.player-close svg { width: 100%; height: 100%; display: block; }
+.player:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.player:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.player:fullscreen .player-close { display: block; }
+.player:-webkit-full-screen .player-close { display: block; }
+.player.is-theater .player-close { display: block; }
+.player.is-theater {
+  position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100vh; height: 100dvh;
+  aspect-ratio: auto; border: 0; border-radius: 0;
+}
+.player.is-theater iframe {
+  inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(100vw, calc(100dvh * 16 / 9)); height: min(100dvh, calc(100vw * 9 / 16));
+}
+html.theater-open, html.theater-open body { overflow: hidden; }
 .player-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: var(--text-muted); }
 
 .film-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 40px; margin-top: 28px; }
