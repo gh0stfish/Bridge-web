@@ -30,6 +30,14 @@ window.BRIDGE_DATA = {
 
   creators: [
     {
+      id: "jesimiel-bello",
+      name: "Jesimiel Bello",
+      location: "",
+      youtube: "https://www.youtube.com/@Jesimiel_bello",
+      avatar: "",
+      bio: "Lighting and compositing artist who makes animated shorts in Blender."
+    },
+    {
       id: "alternative-vibe-studio",
       name: "Alternative Vibe Studio",
       location: "",
@@ -184,6 +192,22 @@ window.BRIDGE_DATA = {
   ],
 
   films: [
+    {
+      id: "amina",
+      title: "AMINA",
+      year: 2022,
+      runtime: 4,
+      rating: "",
+      languages: [],
+      genres: ["Animation", "Short", "Sci-Fi"],
+      cast: [],
+      director: "Jesimiel Bello",
+      creator: "jesimiel-bello",
+      collections: [],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=I82UNDLEpE4",
+      synopsis: "A three-minute animated sci-fi short, made in Blender, about the clash between belief systems."
+    },
     {
       id: "capital-bond",
       title: "Capital Bond",
