@@ -19,7 +19,8 @@
                 the YouTube thumbnail.
 
    HOW TO ADD A CREATOR (filmmaker or studio)
-   - youtube:   their channel link, used for the Subscribe button.
+   - youtube:   their channel link, kept for our records only. Bridge
+                doesn't link out to it, so viewers stay on Bridge.
    - avatar:    optional image URL.
    ========================================================== */
 

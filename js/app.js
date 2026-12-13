@@ -340,7 +340,6 @@
     if (!f) return viewNotFound();
     const c = creatorById.get(f.creator);
     const creatorName = c ? c.name : "the filmmaker";
-    const watchUrl = f.ytId ? `https://www.youtube.com/watch?v=${f.ytId}` : "";
 
     const related = films
       .filter((x) => x.id !== f.id)
@@ -392,9 +391,7 @@
             <h3>${esc(c.name)}</h3>
             <p>${esc(c.bio || "")}</p>
             <div class="actions">
-              ${c.youtube ? `<a class="btn btn-primary btn-sm" href="${esc(c.youtube)}?sub_confirmation=1" target="_blank" rel="noopener">${ICON.yt} Subscribe on YouTube</a>` : ""}
-              ${watchUrl ? `<a class="btn btn-ghost btn-sm" href="${watchUrl}" target="_blank" rel="noopener">Watch on YouTube</a>` : ""}
-              <a class="btn btn-ghost btn-sm" href="#/creator/${esc(c.id)}">More from ${esc(c.name)}</a>
+              <a class="btn btn-primary btn-sm" href="#/creator/${esc(c.id)}">More from ${esc(c.name)}</a>
             </div>
             <div class="views-note">${ICON.info}<span>Bridge plays films straight from the creator's YouTube channel, so they keep every view.</span></div>
           </aside>` : ""}
@@ -498,7 +495,6 @@
         <div class="profile">${avatar(c.name, c.avatar)}
           <div><span class="eyebrow">Filmmaker${c.location ? " · " + esc(c.location) : ""}</span><h1>${esc(c.name)}</h1>
           <p>${esc(c.bio || "")}</p>
-          ${c.youtube ? `<div class="actions"><a class="btn btn-primary btn-sm" href="${esc(c.youtube)}?sub_confirmation=1" target="_blank" rel="noopener">${ICON.yt} Subscribe on YouTube</a></div>` : ""}
           </div>
         </div>
         <section class="section">
@@ -551,7 +547,7 @@
         <div class="pitch">
           <div class="pitch-item"><div class="num">01</div><h3>You keep your rights</h3><p>Bridge takes no rights and no exclusivity. Your film is still yours, on your channel.</p></div>
           <div class="pitch-item"><div class="num">02</div><h3>You keep the views and earnings</h3><p>Plays on Bridge count on your YouTube video, and YouTube's ad money in your video stays with you.</p></div>
-          <div class="pitch-item"><div class="num">03</div><h3>Get discovered</h3><p>Every film is tagged by genre, language and cast, and your studio gets its own page with a Subscribe button.</p></div>
+          <div class="pitch-item"><div class="num">03</div><h3>Get discovered</h3><p>Every film is tagged by genre, language and cast, and your studio gets its own page on Bridge.</p></div>
           <div class="pitch-item"><div class="num">04</div><h3>Leave any time</h3><p>Nothing is exclusive. Ask and we remove your film the same day.</p></div>
         </div>
 
