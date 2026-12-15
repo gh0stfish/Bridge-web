@@ -1,6 +1,6 @@
 # Bridge
 
-A curated streaming site for independent Nigerian films. Films play from the creator's own YouTube channel through an embed, so every play counts as a view for them.
+A curated streaming site for independent films from anywhere. Films play from the creator's own YouTube channel through an embed, so every play counts as a view for them.
 
 Plain HTML, CSS and JavaScript. There's no build step and nothing to install.
 

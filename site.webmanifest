@@ -1,7 +1,7 @@
 {
   "name": "Bridge",
   "short_name": "Bridge",
-  "description": "Independent Nigerian films, free to watch.",
+  "description": "Independent films from anywhere, free to watch.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0a0a0a",

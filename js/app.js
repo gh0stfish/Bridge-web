@@ -254,7 +254,7 @@
         <div class="page-head">
           <span class="eyebrow">Browse</span>
           <h1>${state.genre ? esc(state.genre) : "All films"}</h1>
-          <p>Curated independent Nigerian films. Filter by genre, language and length, or search by title, actor or filmmaker.</p>
+          <p>Curated independent films from anywhere. Filter by genre, language and length, or search by title, actor or filmmaker.</p>
         </div>
         <div class="filters">
           <div class="filter-row">
@@ -542,7 +542,7 @@
         <div class="page-head">
           <span class="eyebrow">For filmmakers</span>
           <h1>Your film. Your channel. A bigger audience.</h1>
-          <p>Bridge is a free, curated home for independent Nigerian films. We don't host or re-upload your work: your film plays from your own YouTube channel, so every view, like and subscriber stays yours.</p>
+          <p>Bridge is a free, curated home for independent films from anywhere. We don't host or re-upload your work: your film plays from your own YouTube channel, so every view, like and subscriber stays yours.</p>
         </div>
         <div class="pitch">
           <div class="pitch-item"><div class="num">01</div><h3>You keep your rights</h3><p>Bridge takes no rights and no exclusivity. Your film is still yours, on your channel.</p></div>
@@ -575,7 +575,7 @@
   }
 
   /* ---------- Router ---------- */
-  function setTitle(t) { document.title = t ? `${t} — Bridge` : "Bridge — Indie Nollywood, curated"; }
+  function setTitle(t) { document.title = t ? `${t} — Bridge` : "Bridge — Independent films, curated"; }
 
   function route() {
     clearTimeout(heroTimer);
