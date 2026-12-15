@@ -79,6 +79,14 @@ window.BRIDGE_DATA = {
       bio: "Home of Peter Oke's short films."
     },
     {
+      id: "filmkulture",
+      name: "Filmkulture",
+      location: "",
+      youtube: "https://www.youtube.com/@FeemKulture",
+      avatar: "",
+      bio: "Short films by writer, producer and director Festus Destiny."
+    },
+    {
       id: "nelson-concepts",
       name: "Nelson Concepts",
       location: "Lagos",
@@ -216,6 +224,38 @@ window.BRIDGE_DATA = {
       featured: false,
       youtube: "https://www.youtube.com/watch?v=I82UNDLEpE4",
       synopsis: "A three-minute animated sci-fi short, made in Blender, about the clash between belief systems."
+    },
+    {
+      id: "in-our-dreams-we-fly",
+      title: "In Our Dreams We Fly",
+      year: 2025,
+      runtime: 8,
+      rating: "",
+      languages: [],
+      genres: ["Drama", "Short"],
+      cast: [],
+      director: "Festus Destiny",
+      creator: "filmkulture",
+      collections: [],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=RMDZhJWzb5I",
+      synopsis: "Written, produced and directed by Festus Destiny. A short film about a young girl and her sick sister."
+    },
+    {
+      id: "if-wishes-were-horses",
+      title: "If Wishes Were Horses",
+      year: 2025,
+      runtime: 3,
+      rating: "",
+      languages: [],
+      genres: ["Drama", "Short"],
+      cast: ["Festus Favour", "Mike Emmy", "Miracle Festus", "Olusegun Ifeoluwa"],
+      director: "Festus Destiny",
+      creator: "filmkulture",
+      collections: [],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=sxtMzp9CPiM",
+      synopsis: "Produced and directed by Festus Destiny. If dreams had legs, would yours run wild? A story about hope, grief and finding happiness."
     }
   ]
 };
