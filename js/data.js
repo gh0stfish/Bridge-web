@@ -12,6 +12,10 @@
                 Leave "" until you have it; the film still shows,
                 with a "coming soon" player.
    - creator:   the `id` of an entry in `creators`.
+   - crew:      major crew besides the director, as { role, name },
+                e.g. { role: "Writer", name: "Ona Nwankwo" }. Use only
+                what the filmmaker or their YouTube page gives.
+   - synopsis:  the film's logline. It shows on cards and the film page.
    - genres / cast / languages / collections: free text lists.
                 New values automatically become new filters.
    - featured:  true puts the film in the homepage hero rotation.
@@ -107,6 +111,7 @@ window.BRIDGE_DATA = {
       genres: ["Drama", "Thriller", "Short"],
       cast: ["Koffi Idowu-Nuel", "Georgette Monnou", "Sophia Oboh", "Dotun Johnson", "Benson Onwugbonu", "Paul Oke"],
       director: "Peter Oke",
+      crew: [{ role: "Writer", name: "Peter Oke" }],
       creator: "azurian-studios",
       collections: [],
       featured: true,
@@ -127,7 +132,7 @@ window.BRIDGE_DATA = {
       collections: [],
       featured: true,
       youtube: "https://www.youtube.com/watch?v=ryUROhxSey8",
-      synopsis: "A short film about love, shared on Bridge by Wapah Ezeigwe."
+      synopsis: "A short film about love."
     },
     {
       id: "ada",
@@ -137,13 +142,18 @@ window.BRIDGE_DATA = {
       rating: "",
       languages: [],
       genres: ["Drama", "Short"],
-      cast: [],
-      director: "",
+      cast: ["Ogemdi Uchegbu", "Cherish Moses", "Happiness Godswill"],
+      director: "Eunice Sammy",
+      crew: [
+        { role: "Writer", name: "Ona Nwankwo" },
+        { role: "Producer", name: "Territory Prod." },
+        { role: "Cinematographer", name: "Victory Obialor" }
+      ],
       creator: "ms-e-studios",
       collections: [],
       featured: true,
       youtube: "https://www.youtube.com/watch?v=hAm5CCtTOAk",
-      synopsis: "A short film from Ms. E Studios."
+      synopsis: "Ada, a freshly graduated and ambitious eldest daughter, comes home one night to check on her dysfunctional family, and ends up paying a terrifying cost for freedom and peace."
     },
     {
       id: "home-with-you",
@@ -155,6 +165,7 @@ window.BRIDGE_DATA = {
       genres: ["Romance", "Short"],
       cast: ["Shamz Garuba", "Iyimide Ayo-Olumoko"],
       director: "Tomi Falore",
+      crew: [{ role: "Writer", name: "Tomi Falore" }],
       creator: "nous",
       collections: [],
       featured: false,
@@ -164,18 +175,22 @@ window.BRIDGE_DATA = {
     {
       id: "web-of-deceit",
       title: "Web of Deceit",
-      year: "",
+      year: 2025,
       runtime: 2,
       rating: "",
       languages: [],
       genres: ["Drama", "Short"],
-      cast: [],
-      director: "",
+      cast: ["Keren Uzo", "Angel", "James Shammah", "Ediediong", "Ojo"],
+      director: "Kunle Akintola",
+      crew: [
+        { role: "Writer", name: "Kunle Akintola" },
+        { role: "Cinematographer", name: "Moreen" }
+      ],
       creator: "keren-uzo-tv",
       collections: [],
       featured: false,
       youtube: "https://www.youtube.com/watch?v=9sIHqI9l6LY",
-      synopsis: "A Nollywood short made by students of the Royal Arts Academy."
+      synopsis: "Written and directed by Kunle Akintola. A short written, shot and edited in under five hours for a directing class at Royal Arts Academy, with Keren Uzo as Barrister Idowu."
     },
     {
       id: "a-lagos-story",
@@ -235,6 +250,7 @@ window.BRIDGE_DATA = {
       genres: ["Drama", "Short"],
       cast: [],
       director: "Festus Destiny",
+      crew: [{ role: "Writer", name: "Festus Destiny" }, { role: "Producer", name: "Festus Destiny" }],
       creator: "filmkulture",
       collections: [],
       featured: false,
@@ -251,6 +267,7 @@ window.BRIDGE_DATA = {
       genres: ["Drama", "Short"],
       cast: ["Festus Favour", "Mike Emmy", "Miracle Festus", "Olusegun Ifeoluwa"],
       director: "Festus Destiny",
+      crew: [{ role: "Producer", name: "Festus Destiny" }],
       creator: "filmkulture",
       collections: [],
       featured: false,

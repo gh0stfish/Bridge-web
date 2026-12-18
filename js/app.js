@@ -4,7 +4,7 @@
      #/                     home
      #/browse?genre=&lang=&q=&sort=&length=
      #/film/:id
-     #/person/:slug         actor or director
+     #/person/:slug         actor, director or crew
      #/creator/:id          filmmaker / studio channel
      #/collection/:id
      #/filmmakers           pitch page for creators
@@ -19,23 +19,86 @@
 
   /* ---------- Indexes ---------- */
   const films = DATA.films.map((f) => ({
-    genres: [], cast: [], languages: [], collections: [], ...f,
+    genres: [], cast: [], crew: [], languages: [], collections: [], ...f,
     ytId: youtubeId(f.youtube),
   }));
   const filmById = new Map(films.map((f) => [f.id, f]));
   const creatorById = new Map(DATA.creators.map((c) => [c.id, c]));
   const collectionById = new Map(DATA.collections.map((c) => [c.id, c]));
 
-  // People index: everyone who appears as cast or director.
-  const people = new Map(); // slug -> { name, acted: [], directed: [] }
+  // People index: everyone who appears as cast, director or crew.
+  const people = new Map(); // slug -> { name, acted: [], directed: [], crew: [{ role, film }] }
   films.forEach((f) => {
     f.cast.forEach((name) => person(name).acted.push(f));
     if (f.director) person(f.director).directed.push(f);
+    f.crew.forEach((c) => person(c.name).crew.push({ role: c.role, film: f }));
   });
   function person(name) {
     const s = slug(name);
-    if (!people.has(s)) people.set(s, { name, slug: s, acted: [], directed: [] });
+    if (!people.has(s)) people.set(s, { name, slug: s, acted: [], directed: [], crew: [] });
     return people.get(s);
+  }
+  // Roles a person has on Bridge, e.g. ["Director", "Writer"]. Behind the camera roles first.
+  function rolesOf(p) {
+    const r = [];
+    if (p.directed.length) r.push("Director");
+    p.crew.forEach((c) => { if (!r.includes(c.role)) r.push(c.role); });
+    if (p.acted.length) r.push("Actor");
+    return r;
+  }
+  function isCrew(p) { return p.directed.length || p.crew.length; }
+  function crewFilms(p) {
+    const seen = new Set();
+    return [...p.directed, ...p.crew.map((c) => c.film)].filter((f) => !seen.has(f.id) && seen.add(f.id));
+  }
+  const crewPeople = [...people.values()].filter(isCrew).sort((a, b) => a.name.localeCompare(b.name));
+
+  /* ---------- Watch history (this device only, in localStorage) ----------
+     { filmId: { t: seconds watched up to, d: duration, at: last played (ms), done: true when finished } } */
+  const HISTORY_KEY = "bridge.history";
+  function loadHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY_KEY)) || {}; } catch (e) { return {}; }
+  }
+  function saveHistory(h) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch (e) { /* private mode or storage full */ }
+  }
+  function updateHistory(id, patch) {
+    const h = loadHistory();
+    h[id] = { ...(h[id] || {}), ...patch, at: Date.now() };
+    saveHistory(h);
+  }
+  function removeFromHistory(id) {
+    const h = loadHistory();
+    delete h[id];
+    saveHistory(h);
+  }
+  // Started, not finished, played in the last 60 days, newest first.
+  function continueList() {
+    const h = loadHistory(), cutoff = Date.now() - 60 * 864e5;
+    return Object.entries(h)
+      .filter(([id, e]) => filmById.has(id) && !e.done && e.at > cutoff)
+      .sort((a, b) => b[1].at - a[1].at)
+      .map(([id, e]) => ({ f: filmById.get(id), e }));
+  }
+  // Films like the ones this device has played, that it hasn't played yet.
+  function mayLikeList() {
+    const h = loadHistory();
+    const watched = Object.keys(h).filter((id) => filmById.has(id)).map((id) => filmById.get(id));
+    if (!watched.length) return [];
+    return films
+      .filter((x) => !h[x.id])
+      .map((x) => ({ x, score: watched.reduce((sum, w) => sum + similarity(w, x), 0) }))
+      .filter((r) => r.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12).map((r) => r.x);
+  }
+  function crewNames(f) { return [f.director, ...f.crew.map((c) => c.name)].filter(Boolean); }
+  function similarity(a, b) {
+    return a.genres.filter((g) => b.genres.includes(g)).length * 2 +
+      a.cast.filter((p) => b.cast.includes(p)).length * 2 +
+      crewNames(a).filter((p) => crewNames(b).includes(p)).length * 2 +
+      (a.creator === b.creator ? 1 : 0) +
+      a.languages.filter((l) => b.languages.includes(l)).length;
   }
 
   const allGenres = countValues(films, "genres");
@@ -89,6 +152,8 @@
     close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
     yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/></svg>',
+    whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   };
 
@@ -108,30 +173,57 @@
     const bits = [f.year, runtime(f.runtime), f.rating, opts.lang !== false && f.languages.join(" / ")].filter(Boolean);
     return `<div class="meta">${bits.map((b) => `<span>${esc(b)}</span>`).join("")}</div>`;
   }
-  function card(f) {
+  function card(f, opts = {}) {
     const creator = creatorById.get(f.creator);
     const badge = isShort(f) ? "Short" : f.year >= new Date().getFullYear() ? "New" : "";
-    return `<a class="card" href="#/film/${esc(f.id)}">
+    const pct = opts.progress != null ? Math.max(4, Math.min(100, Math.round(opts.progress * 100))) : null;
+    const href = `#/film/${esc(f.id)}${opts.resume ? "?play=1" : ""}`;
+    return `<a class="card" href="${href}">
       <div class="card-poster">${thumb(f)}${badge ? `<span class="badge">${badge}</span>` : ""}
-        <span class="play-dot">${ICON.play}</span></div>
+        <span class="play-dot">${ICON.play}</span>
+        ${pct != null ? `<span class="progress" aria-label="${pct}% watched"><i style="width:${pct}%"></i></span>` : ""}</div>
       <div class="card-title">${esc(f.title)}</div>
       <div class="card-sub">${esc([f.year, f.genres.slice(0, 2).join(", "), creator && creator.name].filter(Boolean).join(" · "))}</div>
+      ${f.synopsis ? `<div class="card-line">${esc(f.synopsis)}</div>` : ""}
     </a>`;
   }
   function row(title, list, link) {
     if (!list.length) return "";
     return `<section class="section wrap">
       <div class="section-head"><h2>${esc(title)}</h2>${link ? `<a href="${link}">See all</a>` : ""}</div>
-      <div class="row">${list.map(card).join("")}</div>
+      <div class="row">${list.map((f) => card(f)).join("")}</div>
     </section>`;
+  }
+  function continueRow() {
+    const list = continueList();
+    if (!list.length) return "";
+    return `<section class="section wrap" id="continue">
+      <div class="section-head"><h2>Continue watching</h2></div>
+      <div class="row">${list.map(({ f, e }) => `<div class="card-wrap">
+        ${card(f, { resume: true, progress: e.d ? e.t / e.d : 0 })}
+        <button class="card-remove" type="button" data-forget="${esc(f.id)}" aria-label="Remove ${esc(f.title)} from Continue watching">${ICON.close}</button>
+      </div>`).join("")}</div>
+    </section>`;
+  }
+  function peopleRow(title, list, sub, link) {
+    if (!list.length) return "";
+    return `<section class="section wrap">
+        <div class="section-head"><h2>${esc(title)}</h2>${link || ""}</div>
+        <div class="people">${list.map((p) => `
+          <a class="person" href="#/person/${p.slug}">${avatar(p.name)}
+            <div class="person-name">${esc(p.name)}</div>
+            <div class="person-sub">${esc(sub(p))}</div></a>`).join("")}
+        </div>
+      </section>`;
   }
   function avatar(name, img) {
     if (img) return `<div class="avatar"><img src="${esc(img)}" alt="" loading="lazy"></div>`;
     const [, b] = warm(name);
     return `<div class="avatar" style="background:${b}">${esc(initials(name))}</div>`;
   }
-  function chipLink(label, href, count) {
-    return `<a class="chip" href="${href}">${esc(label)}${count != null ? ` <span class="count">${count}</span>` : ""}</a>`;
+  // No film counts anywhere on the site (Zino, Dec 13).
+  function chipLink(label, href) {
+    return `<a class="chip" href="${href}">${esc(label)}</a>`;
   }
   function personLink(name) {
     return `<a href="#/person/${slug(name)}">${esc(name)}</a>`;
@@ -156,6 +248,8 @@
     app.innerHTML = `
       <section class="hero" id="hero" aria-roledescription="carousel"></section>
 
+      ${continueRow()}
+      ${row("Films you may like", mayLikeList())}
       ${DATA.collections.slice(0, 1).map(collectionRow).join("")}
       ${row("Just added", newest, "#/browse?sort=newest")}
 
@@ -163,32 +257,30 @@
 
       <section class="section wrap">
         <div class="section-head"><h2>Browse by genre</h2><a href="#/browse">All films</a></div>
-        <div class="chips">${allGenres.map(([g, n]) => chipLink(g, `#/browse?genre=${encodeURIComponent(g)}`, n)).join("")}</div>
+        <div class="chips">${allGenres.map(([g]) => chipLink(g, `#/browse?genre=${encodeURIComponent(g)}`)).join("")}</div>
       </section>
 
       ${DATA.collections.slice(1).map(collectionRow).join("")}
       ${genreRows}
 
-      <section class="section wrap">
-        <div class="section-head"><h2>Actors</h2></div>
-        <div class="people">${topPeople.map((p) => `
-          <a class="person" href="#/person/${p.slug}">${avatar(p.name)}
-            <div class="person-name">${esc(p.name)}</div>
-            <div class="person-sub">${plural(p.acted.length, "film")}</div></a>`).join("")}
-        </div>
-      </section>
+      ${peopleRow("Actors", topPeople, () => "Actor")}
+      ${peopleRow("Directors and crew", crewPeople, (p) => rolesOf(p).filter((r) => r !== "Actor").join(", "),
+        `<a href="#/browse?crew=all">Browse by crew</a>`)}
 
       <section class="section wrap">
         <div class="section-head"><h2>Filmmakers on Bridge</h2><a href="#/filmmakers">Join them</a></div>
-        <div class="people">${DATA.creators.map((c) => {
-          const n = films.filter((f) => f.creator === c.id).length;
-          return `<a class="person" href="#/creator/${esc(c.id)}">${avatar(c.name, c.avatar)}
+        <div class="people">${DATA.creators.map((c) => `<a class="person" href="#/creator/${esc(c.id)}">${avatar(c.name, c.avatar)}
             <div class="person-name">${esc(c.name)}</div>
-            <div class="person-sub">${esc(c.location || "")}${c.location ? " · " : ""}${plural(n, "film")}</div></a>`;
-        }).join("")}</div>
+            <div class="person-sub">${esc(c.location || "Filmmaker")}</div></a>`).join("")}</div>
       </section>`;
 
     renderHero(heroList, 0);
+    app.querySelectorAll("[data-forget]").forEach((b) => b.addEventListener("click", () => {
+      removeFromHistory(b.dataset.forget);
+      const wrap = b.closest(".card-wrap"), sec = document.getElementById("continue");
+      wrap.remove();
+      if (sec && !sec.querySelector(".card-wrap")) sec.remove();
+    }));
     if (window.BridgeSite) window.BridgeSite.homeAd(document.getElementById("ad-home"));
   }
 
@@ -246,19 +338,25 @@
       genre: params.get("genre") || "",
       lang: params.get("lang") || "",
       length: params.get("length") || "",
+      crew: params.get("crew") || "",
       sort: params.get("sort") || "featured",
     };
+    if (state.crew === "all") state.crew = "";
 
     app.innerHTML = `
       <div class="wrap">
         <div class="page-head">
           <span class="eyebrow">Browse</span>
           <h1>${state.genre ? esc(state.genre) : "All films"}</h1>
-          <p>Curated independent films from anywhere. Filter by genre, language and length, or search by title, actor or filmmaker.</p>
+          <p>Curated independent films from anywhere. Filter by genre, language, length or crew, or search by title, actor or filmmaker.</p>
         </div>
         <div class="filters">
           <div class="filter-row">
-            <input class="field field-search" type="search" id="f-q" placeholder="Search titles, actors, directors, creators" value="${esc(state.q)}" aria-label="Search">
+            <input class="field field-search" type="search" id="f-q" placeholder="Search titles, actors, directors, crew" value="${esc(state.q)}" aria-label="Search">
+            <select class="field" id="f-crew" aria-label="Director or crew">
+              <option value="">Any director or crew</option>
+              ${crewPeople.map((p) => `<option value="${p.slug}" ${p.slug === state.crew ? "selected" : ""}>${esc(p.name)} (${esc(rolesOf(p).filter((r) => r !== "Actor").join(", "))})</option>`).join("")}
+            </select>
             <select class="field" id="f-lang" aria-label="Language">
               <option value="">All languages</option>
               ${allLanguages.map(([l]) => `<option ${l === state.lang ? "selected" : ""}>${esc(l)}</option>`).join("")}
@@ -279,21 +377,20 @@
             <div class="filter-label">Genre</div>
             <div class="chips" id="f-genres">
               <button class="chip" data-genre="" aria-pressed="${!state.genre}">All</button>
-              ${allGenres.map(([g, n]) => `<button class="chip" data-genre="${esc(g)}" aria-pressed="${g === state.genre}">${esc(g)} <span class="count">${n}</span></button>`).join("")}
+              ${allGenres.map(([g]) => `<button class="chip" data-genre="${esc(g)}" aria-pressed="${g === state.genre}">${esc(g)}</button>`).join("")}
             </div>
           </div>
         </div>
-        <div class="result-count" id="count" aria-live="polite"></div>
         <div class="grid" id="results"></div>
       </div>`;
 
     const $ = (id) => document.getElementById(id);
     const update = () => {
       const list = filterFilms(state);
-      $("count").textContent = plural(list.length, "film");
-      $("results").innerHTML = list.length ? list.map(card).join("") :
+      $("results").innerHTML = list.length ? list.map((f) => card(f)).join("") :
         `<div class="empty" style="grid-column:1/-1"><h2>No films match</h2><p>Try a different search or clear a filter.</p></div>`;
-      app.querySelector(".page-head h1").textContent = state.genre || (state.q ? `Results for “${state.q}”` : "All films");
+      const crewP = state.crew && people.get(state.crew);
+      app.querySelector(".page-head h1").textContent = state.genre || (crewP ? `Films with ${crewP.name}` : state.q ? `Results for “${state.q}”` : "All films");
       const qs = new URLSearchParams(Object.entries(state).filter(([k, v]) => v && !(k === "sort" && v === "featured")));
       history.replaceState(null, "", `#/browse${qs.toString() ? "?" + qs : ""}`);
       headerInput.value = state.q;
@@ -303,6 +400,7 @@
     $("f-q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim(); update(); }, 150); });
     $("f-lang").addEventListener("change", (e) => { state.lang = e.target.value; update(); });
     $("f-length").addEventListener("change", (e) => { state.length = e.target.value; update(); });
+    $("f-crew").addEventListener("change", (e) => { state.crew = e.target.value; update(); });
     $("f-sort").addEventListener("change", (e) => { state.sort = e.target.value; update(); });
     $("f-genres").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-genre]");
@@ -315,16 +413,17 @@
     setTitle(state.genre || "Browse");
   }
 
-  function filterFilms({ q, genre, lang, length, sort }) {
+  function filterFilms({ q, genre, lang, length, crew, sort }) {
     const terms = norm(q).split(/\s+/).filter(Boolean);
     let list = films.filter((f) => {
       if (genre && !f.genres.includes(genre)) return false;
       if (lang && !f.languages.includes(lang)) return false;
       if (length === "short" && !isShort(f)) return false;
       if (length === "feature" && isShort(f)) return false;
+      if (crew && !crewNames(f).some((n) => slug(n) === crew)) return false;
       if (terms.length) {
         const c = creatorById.get(f.creator);
-        const hay = norm([f.title, f.synopsis, f.director, c && c.name, ...f.cast, ...f.genres, ...f.languages, f.year].join(" "));
+        const hay = norm([f.title, f.synopsis, c && c.name, ...crewNames(f), ...f.cast, ...f.genres, ...f.languages, f.year].join(" "));
         return terms.every((term) => hay.includes(term));
       }
       return true;
@@ -343,13 +442,7 @@
 
     const related = films
       .filter((x) => x.id !== f.id)
-      .map((x) => ({
-        x,
-        score: x.genres.filter((g) => f.genres.includes(g)).length * 2 +
-          x.cast.filter((p) => f.cast.includes(p)).length * 2 +
-          (x.creator === f.creator ? 1 : 0) +
-          x.languages.filter((l) => f.languages.includes(l)).length,
-      }))
+      .map((x) => ({ x, score: similarity(f, x) }))
       .filter((r) => r.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 12).map((r) => r.x);
@@ -378,8 +471,13 @@
               ${f.languages.map((l) => chipLink(l, `#/browse?lang=${encodeURIComponent(l)}`)).join("")}
               ${f.collections.map((cid) => collectionById.get(cid)).filter(Boolean).map((col) => chipLink(col.title, `#/collection/${col.id}`)).join("")}
             </div>
+            <div class="share" aria-label="Share this film">
+              <a class="btn btn-ghost btn-sm" id="share-wa" href="${esc(whatsappLink(f))}" target="_blank" rel="noopener">${ICON.whatsapp} Share on WhatsApp</a>
+              <button class="btn btn-ghost btn-sm" id="share-copy" type="button">${ICON.link} <span>Copy link</span></button>
+            </div>
             <dl class="credits">
               ${f.director ? `<dt>Director</dt><dd>${personLink(f.director)}</dd>` : ""}
+              ${crewRoles(f).map(([role, names]) => `<dt>${esc(role)}</dt><dd>${names.map(personLink).join(", ")}</dd>`).join("")}
               ${f.cast.length ? `<dt>Starring</dt><dd>${f.cast.map(personLink).join(", ")}</dd>` : ""}
               ${c ? `<dt>From</dt><dd><a href="#/creator/${esc(c.id)}">${esc(c.name)}</a></dd>` : ""}
             </dl>
@@ -399,6 +497,7 @@
       </div>
       ${row("More like this", related)}`;
 
+    document.getElementById("share-copy").addEventListener("click", (e) => copyFilmLink(f, e.currentTarget));
     const btn = document.getElementById("play");
     if (btn) {
       btn.addEventListener("click", () => startPlayer(f));
@@ -407,17 +506,81 @@
     setTitle(f.title);
   }
 
+  function crewRoles(f) {
+    const m = new Map();
+    f.crew.forEach((c) => { if (!m.has(c.role)) m.set(c.role, []); m.get(c.role).push(c.name); });
+    return [...m.entries()];
+  }
+  function filmUrl(f) { return `${location.origin}${location.pathname}#/film/${f.id}`; }
+  function whatsappLink(f) {
+    return `https://wa.me/?text=${encodeURIComponent(`Watch ${f.title} on Bridge: ${filmUrl(f)}`)}`;
+  }
+  function copyFilmLink(f, btn) {
+    const label = btn.querySelector("span");
+    const done = (text) => { label.textContent = text; setTimeout(() => { label.textContent = "Copy link"; }, 2000); };
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      navigator.share({ title: `${f.title} on Bridge`, url: filmUrl(f) }).catch(() => {});
+      return;
+    }
+    if (navigator.clipboard) navigator.clipboard.writeText(filmUrl(f)).then(() => done("Link copied"), () => done("Couldn't copy"));
+    else done("Couldn't copy");
+  }
+
+  /* ---------- Player progress (for Continue watching) ----------
+     Uses YouTube's IFrame Player API to read how far the viewer got. If the API can't load,
+     the film still plays and is still listed under Continue watching, just without a resume point. */
+  let ytApi = null, progressTimer = null;
+  function loadYtApi() {
+    if (ytApi) return ytApi;
+    ytApi = new Promise((resolve) => {
+      if (window.YT && window.YT.Player) return resolve(window.YT);
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); resolve(window.YT); };
+      const s = document.createElement("script");
+      s.src = "https://www.youtube.com/iframe_api";
+      s.async = true;
+      document.head.appendChild(s);
+    });
+    return ytApi;
+  }
+  function trackProgress(f, iframe) {
+    clearInterval(progressTimer);
+    loadYtApi().then((YT) => {
+      if (!iframe.isConnected) return;
+      const save = (player) => {
+        try {
+          const t = Math.floor(player.getCurrentTime() || 0), d = Math.floor(player.getDuration() || 0);
+          if (d) updateHistory(f.id, { t, d, done: t > d - 60 });
+        } catch (e) { /* player gone */ }
+      };
+      const player = new YT.Player(iframe, {
+        events: {
+          onStateChange: (ev) => {
+            clearInterval(progressTimer);
+            if (ev.data === YT.PlayerState.PLAYING) progressTimer = setInterval(() => iframe.isConnected ? save(player) : clearInterval(progressTimer), 10000);
+            if (ev.data === YT.PlayerState.PAUSED) save(player);
+            if (ev.data === YT.PlayerState.ENDED) updateHistory(f.id, { done: true });
+          },
+        },
+      });
+    });
+  }
+
   function startPlayer(f) {
     const p = document.getElementById("player");
     // Go full screen first, while we still hold the click/tap: browsers only allow it from a user gesture.
     enterBigScreen(p);
     // Standard youtube.com embed (not -nocookie) so plays are attributed to the creator's channel.
     // referrerpolicy is required: YouTube refuses embeds that send no Referer.
-    p.innerHTML = `<iframe src="https://www.youtube.com/embed/${f.ytId}?autoplay=1&rel=0&playsinline=1"
+    const prev = loadHistory()[f.id];
+    const start = prev && !prev.done && prev.t > 30 ? prev.t - 5 : 0;
+    updateHistory(f.id, { t: start, d: (prev && prev.d) || f.runtime * 60, done: false });
+    p.innerHTML = `<iframe src="https://www.youtube.com/embed/${f.ytId}?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${start ? `&start=${start}` : ""}"
       title="${esc(f.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
       referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
       <button class="player-close" type="button" aria-label="Exit full screen">${ICON.close}</button>`;
     p.querySelector(".player-close").addEventListener("click", exitBigScreen);
+    trackProgress(f, p.querySelector("iframe"));
     if (window.BridgeSite) window.BridgeSite.event("play_film", { film_id: f.id, film_title: f.title, creator: f.creator });
   }
 
@@ -473,16 +636,18 @@
   function viewPerson(s) {
     const p = people.get(s);
     if (!p) return viewNotFound();
-    const role = [p.acted.length && "Actor", p.directed.length && "Director"].filter(Boolean).join(" & ");
+    const roles = rolesOf(p);
+    const crewRows = [...new Set(p.crew.map((c) => c.role))]
+      .map((r) => row(`${({ Writer: "Written by", Producer: "Produced by", Cinematographer: "Shot by" })[r] || r + ":"} ${p.name}`, p.crew.filter((c) => c.role === r).map((c) => c.film))).join("");
     app.innerHTML = `
       <div class="wrap">
         <div class="profile">${avatar(p.name)}
-          <div><span class="eyebrow">${role}</span><h1>${esc(p.name)}</h1>
-          <p>${[p.acted.length && plural(p.acted.length, "film") + " as actor", p.directed.length && plural(p.directed.length, "film") + " as director"].filter(Boolean).join(" · ")} on Bridge</p></div>
+          <div><span class="eyebrow">${esc(roles.join(" · "))}</span><h1>${esc(p.name)}</h1></div>
         </div>
       </div>
-      ${row("Starring " + p.name, p.acted)}
-      ${row("Directed by " + p.name, p.directed)}`;
+      ${row("Directed by " + p.name, p.directed)}
+      ${crewRows}
+      ${row("Starring " + p.name, p.acted)}`;
     setTitle(p.name);
   }
 
@@ -498,8 +663,8 @@
           </div>
         </div>
         <section class="section">
-          <div class="section-head"><h2>${plural(list.length, "film")}</h2></div>
-          <div class="grid">${list.map(card).join("")}</div>
+          <div class="section-head"><h2>Films</h2></div>
+          <div class="grid">${list.map((f) => card(f)).join("")}</div>
         </section>
       </div>`;
     setTitle(c.name);
@@ -512,7 +677,7 @@
     app.innerHTML = `
       <div class="wrap">
         <div class="page-head"><span class="eyebrow">Collection</span><h1>${esc(col.title)}</h1><p>${esc(col.description || "")}</p></div>
-        <section class="section"><div class="grid">${list.map(card).join("")}</div></section>
+        <section class="section"><div class="grid">${list.map((f) => card(f)).join("")}</div></section>
       </div>`;
     setTitle(col.title);
   }
@@ -535,7 +700,7 @@
       ["Will Bridge ever pay filmmakers?",
         "That's the plan as Bridge grows. If Bridge ever hosts films itself or shares income with filmmakers, we will put the terms in a written agreement first. Nothing changes for your film unless you sign it."],
       ["How do I get my film on Bridge?",
-        "Email us your YouTube link, a one-line synopsis and your main cast. Check that embedding is turned on for the video (YouTube Studio, then the video's Details, Show more, Allow embedding)."],
+        "Email us your YouTube link, a one-line synopsis (logline), your main cast and your main crew (writer, producer, cinematographer). Check that embedding is turned on for the video (YouTube Studio, then the video's Details, Show more, Allow embedding)."],
     ];
     app.innerHTML = `
       <div class="wrap">
