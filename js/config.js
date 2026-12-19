@@ -30,4 +30,7 @@ window.BRIDGE_CONFIG = {
   // The publishable key is meant to be public. Leave both "" to hide Log in.
   supabaseUrl: "https://oyelgwqrjcfctbdtmyyq.supabase.co",
   supabaseKey: "sb_publishable_YpgF1i0O6HQUNfH8ZUVmIA_2rnfYlDU",
+  // Show Create account first when someone opens the home page, with a
+  // "Continue without signing in" button. Set to false to switch it off.
+  signupFirst: true,
 };

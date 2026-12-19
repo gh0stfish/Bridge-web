@@ -744,9 +744,22 @@
   /* ---------- Accounts (optional; watching never needs one) ---------- */
   const ACC = window.BridgeAccount || { enabled: false };
 
-  function authForm(mode) {
+  // Sign-up first: the first time a visitor opens Bridge's home page, they see Create account,
+  // with an always-visible "Continue without signing in". Turn it off with signupFirst: false
+  // in js/config.js; nothing else depends on it. Film links never show it.
+  const SKIP_KEY = "bridge.skipSignup";
+  function signupFirstOn() {
+    let skipped = false;
+    try { skipped = localStorage.getItem(SKIP_KEY) === "1"; } catch (e) { /* private mode */ }
+    return !!(window.BRIDGE_CONFIG && window.BRIDGE_CONFIG.signupFirst) && ACC.enabled && !skipped;
+  }
+  function skipSignup() {
+    try { localStorage.setItem(SKIP_KEY, "1"); } catch (e) { /* private mode: they just see it again next visit */ }
+  }
+
+  function authForm(mode, gate) {
     if (ACC.enabled && !ACC.checked) { app.innerHTML = '<div class="wrap empty"><p>Loading…</p></div>'; return; }
-    if (ACC.user) { location.replace("#/account"); return; }
+    if (ACC.user) { if (gate) viewHome(); else location.replace("#/account"); return; }
     const signup = mode === "signup";
     app.innerHTML = `
       <div class="wrap auth">
@@ -758,23 +771,51 @@
             : "Log in to pick up your films on any device."}</p>
           <label>Email<input type="email" name="email" autocomplete="email" required></label>
           <label>Password<input type="password" name="password" minlength="8" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
-          ${signup ? '<p class="hint">At least 8 characters.</p>' : ""}
+          ${signup ? '<p class="hint">At least 8 characters.</p><label>Confirm password<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>' : ""}
           <p class="auth-msg" id="auth-msg" role="status" aria-live="polite"></p>
           <button class="btn btn-primary" type="submit">${signup ? "Create account" : "Log in"}</button>
           <p class="auth-switch">${signup
             ? 'Already have an account? <a href="#/login">Log in</a>'
             : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
+          <div class="auth-skip">
+            <a class="btn btn-ghost" href="#/" id="skip-signup">Continue without signing in</a>
+            <p class="hint">Every film is free to watch without an account.</p>
+          </div>
         </form>
       </div>`;
     setTitle(signup ? "Create account" : "Log in");
     const form = document.getElementById("auth-form"), msg = document.getElementById("auth-msg");
-    if (!ACC.enabled) { msg.textContent = "Accounts aren't switched on yet."; form.querySelector("button").disabled = true; return; }
+    // Show / hide button (eye) on every password box.
+    const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+    const EYE_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    form.querySelectorAll('input[type="password"]').forEach((input) => {
+      const wrap = document.createElement("span");
+      wrap.className = "pw-wrap";
+      input.replaceWith(wrap);
+      wrap.appendChild(input);
+      const eye = document.createElement("button");
+      eye.type = "button"; eye.className = "pw-eye"; eye.innerHTML = EYE;
+      eye.setAttribute("aria-label", "Show password");
+      eye.addEventListener("click", () => {
+        const show = input.type === "password";
+        input.type = show ? "text" : "password";
+        eye.innerHTML = show ? EYE_OFF : EYE;
+        eye.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      });
+      wrap.appendChild(eye);
+    });
+    document.getElementById("skip-signup").addEventListener("click", (e) => {
+      skipSignup();
+      if (gate) { e.preventDefault(); route(); }
+    });
+    if (!ACC.enabled) { msg.textContent = "Accounts aren't switched on yet."; form.querySelector("button[type=submit]").disabled = true; return; }
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = form.email.value.trim(), password = form.password.value, btn = form.querySelector("button");
+      const email = form.email.value.trim(), password = form.password.value, btn = form.querySelector("button[type=submit]");
       msg.className = "auth-msg";
       if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = "Enter a valid email address."; return; }
       if (password.length < 8) { msg.textContent = signup ? "Use a password of at least 8 characters." : "Enter your password."; return; }
+      if (signup && password !== form.confirm.value) { msg.textContent = "The two passwords don't match."; return; }
       btn.disabled = true; msg.textContent = signup ? "Creating your account…" : "Logging in…";
       try {
         if (signup) {
@@ -788,7 +829,7 @@
         } else {
           await ACC.logIn(email, password);
         }
-        location.hash = "#/account";
+        if (gate) route(); else location.hash = "#/account";
       } catch (err) {
         msg.className = "auth-msg error"; msg.textContent = err.message; btn.disabled = false;
       }
@@ -829,7 +870,7 @@
     ACC.onChange(() => {
       updateAccountLink();
       const key = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0]) || "";
-      if (["login", "signup", "account"].includes(key)) route();
+      if (["login", "signup", "account", ""].includes(key)) route();
     });
     window.addEventListener("bridge:history", () => { if (!location.hash || location.hash === "#/") route(); });
     ACC.start();
@@ -853,7 +894,9 @@
     });
 
     switch (parts[0]) {
-      case undefined: viewHome(); setTitle(""); break;
+      case undefined:
+        if (signupFirstOn() && !ACC.user) { authForm("signup", true); break; }
+        viewHome(); setTitle(""); break;
       case "browse": viewBrowse(params); break;
       case "film": viewFilm(parts[1], params); break;
       case "person": viewPerson(parts[1]); break;
