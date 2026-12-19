@@ -122,7 +122,7 @@ window.BRIDGE_DATA = {
       crew: [{ role: "Writer", name: "Peter Oke" }],
       creator: "azurian-studios",
       collections: [],
-      featured: true,
+      featured: false,
       youtube: "https://www.youtube.com/watch?v=SZwLdfas8SA",
       synopsis: "Written and directed by Peter Oke. Five assassins are hired to kill the governor's son, and each picks the same day to strike: his wedding day. Now an interrogator has to work out who the real killer is."
     },
@@ -159,7 +159,7 @@ window.BRIDGE_DATA = {
       ],
       creator: "ms-e-studios",
       collections: [],
-      featured: true,
+      featured: false,
       youtube: "https://www.youtube.com/watch?v=hAm5CCtTOAk",
       synopsis: "Ada, a freshly graduated and ambitious eldest daughter, comes home one night to check on her dysfunctional family, and ends up paying a terrifying cost for freedom and peace."
     },
@@ -295,7 +295,7 @@ window.BRIDGE_DATA = {
       crew: [],
       creator: "alternative-vibe-studio",
       collections: ["in-our-languages"],
-      featured: false,
+      featured: true,
       youtube: "https://www.youtube.com/watch?v=URGL9Lgu1CI",
       synopsis: "Three people caught in a love triangle try to find their way through love's tangled web."
     },
@@ -312,7 +312,7 @@ window.BRIDGE_DATA = {
       crew: [{ role: "Writer", name: "Bowale Adeyanju" }, { role: "Producer", name: "Bowale Adeyanju" }, { role: "Cinematographer", name: "Happyness" }, { role: "Editor", name: "Goddayedit" }],
       creator: "alternative-vibe-studio",
       collections: ["in-our-languages"],
-      featured: false,
+      featured: true,
       youtube: "https://www.youtube.com/watch?v=fQQpypKUjQ8",
       synopsis: "A mother is buried and a father comes home, but the danger never left."
     }

@@ -235,7 +235,7 @@
   let heroTimer = null;
 
   function viewHome() {
-    const featured = films.filter((f) => f.featured);
+    const featured = films.filter((f) => f.featured).sort((a, b) => b.runtime - a.runtime);
     const heroList = featured.length ? featured : films.slice(0, 3);
     const newest = [...films].sort((a, b) => b.year - a.year).slice(0, 12);
 
@@ -783,7 +783,7 @@
             : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
         </form>
       </div>
-      ${row("Watch free now", films.filter((f) => f.runtime >= 12).sort((x, y) => y.runtime - x.runtime).slice(0, 6))}`;
+`;
     setTitle(signup ? "Create account" : "Log in");
     const form = document.getElementById("auth-form"), msg = document.getElementById("auth-msg");
     // Show / hide button (eye) on every password box.
