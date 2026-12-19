@@ -19,6 +19,7 @@
    - genres / cast / languages / collections: free text lists.
                 New values automatically become new filters.
    - featured:  true puts the film in the homepage hero rotation.
+   - added:     the day the film went on Bridge (YYYY-MM-DD). Orders "Just added", newest first.
    - poster:    optional custom image URL. If empty, Bridge uses
                 the YouTube thumbnail.
 
@@ -111,6 +112,7 @@ window.BRIDGE_DATA = {
   films: [
     {
       id: "happy-hour",
+      added: "2026-12-13",
       title: "Happy Hour",
       year: 2021,
       runtime: 20,
@@ -128,6 +130,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "country-love",
+      added: "2026-12-13",
       title: "Country Love",
       year: 2026,
       runtime: 37,
@@ -144,6 +147,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "ada",
+      added: "2026-12-13",
       title: "ADA",
       year: 2026,
       runtime: 15,
@@ -165,6 +169,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "home-with-you",
+      added: "2026-12-13",
       title: "Home With You",
       year: 2025,
       runtime: 6,
@@ -182,6 +187,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "web-of-deceit",
+      added: "2026-12-13",
       title: "Web of Deceit",
       year: 2025,
       runtime: 2,
@@ -202,6 +208,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "a-lagos-story",
+      added: "2026-12-13",
       title: "A Lagos Story",
       year: 2021,
       runtime: 5,
@@ -218,6 +225,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "the-mouse",
+      added: "2026-12-13",
       title: "The Mouse",
       year: 2021,
       runtime: 1,
@@ -234,6 +242,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "amina",
+      added: "2026-12-12",
       title: "AMINA",
       year: 2022,
       runtime: 4,
@@ -250,6 +259,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "in-our-dreams-we-fly",
+      added: "2026-12-15",
       title: "In Our Dreams We Fly",
       year: 2025,
       runtime: 8,
@@ -267,6 +277,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "if-wishes-were-horses",
+      added: "2026-12-15",
       title: "If Wishes Were Horses",
       year: 2025,
       runtime: 3,
@@ -284,6 +295,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "okan-meta",
+      added: "2026-12-19",
       title: "Okan Meta",
       year: 2026,
       runtime: 70,
@@ -301,6 +313,7 @@ window.BRIDGE_DATA = {
     },
     {
       id: "fatherhood",
+      added: "2026-12-19",
       title: "Fatherhood",
       year: 2026,
       runtime: 71,

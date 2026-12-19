@@ -234,10 +234,17 @@
   /* ---------- Views ---------- */
   let heroTimer = null;
 
+  // Newest on Bridge first: by the film's added date, then later entries in data.js first.
+  function byAdded(list) {
+    return list.map((f) => ({ f, i: films.indexOf(f) }))
+      .sort((a, b) => (b.f.added || "").localeCompare(a.f.added || "") || b.i - a.i)
+      .map((r) => r.f);
+  }
+
   function viewHome() {
     const featured = films.filter((f) => f.featured).sort((a, b) => b.runtime - a.runtime);
     const heroList = featured.length ? featured : films.slice(0, 3);
-    const newest = [...films].sort((a, b) => b.year - a.year).slice(0, 12);
+    const newest = byAdded(films).slice(0, 12);
 
     const topPeople = [...people.values()]
       .filter((p) => p.acted.length)
@@ -253,7 +260,7 @@
       ${continueRow()}
       ${row("Films you may like", mayLikeList())}
       ${DATA.collections.slice(0, 1).map(collectionRow).join("")}
-      ${row("Just added", newest, "#/browse?sort=newest")}
+      ${row("Just added", newest, "#/browse?sort=added")}
 
       <div class="wrap ad-home" id="ad-home" hidden></div>
 
@@ -370,6 +377,7 @@
             </select>
             <select class="field" id="f-sort" aria-label="Sort">
               <option value="featured" ${state.sort === "featured" ? "selected" : ""}>Bridge order</option>
+              <option value="added" ${state.sort === "added" ? "selected" : ""}>Just added</option>
               <option value="newest" ${state.sort === "newest" ? "selected" : ""}>Newest</option>
               <option value="oldest" ${state.sort === "oldest" ? "selected" : ""}>Oldest</option>
               <option value="az" ${state.sort === "az" ? "selected" : ""}>A–Z</option>
@@ -430,6 +438,7 @@
       }
       return true;
     });
+    if (sort === "added") list = byAdded(list);
     if (sort === "newest") list = [...list].sort((a, b) => b.year - a.year);
     if (sort === "oldest") list = [...list].sort((a, b) => a.year - b.year);
     if (sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
