@@ -774,13 +774,13 @@
           ${signup ? '<p class="hint">At least 8 characters.</p><label>Confirm password<input type="password" name="confirm" minlength="8" autocomplete="new-password" required></label>' : ""}
           <p class="auth-msg" id="auth-msg" role="status" aria-live="polite"></p>
           <button class="btn btn-primary" type="submit">${signup ? "Create account" : "Log in"}</button>
-          <p class="auth-switch">${signup
-            ? 'Already have an account? <a href="#/login">Log in</a>'
-            : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
           <div class="auth-skip">
             <a class="btn btn-ghost" href="#/" id="skip-signup">Continue without signing in</a>
             <p class="hint">Every film is free to watch without an account.</p>
           </div>
+          <p class="auth-switch">${signup
+            ? 'Already have an account? <a href="#/login">Log in</a>'
+            : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
         </form>
       </div>`;
     setTitle(signup ? "Create account" : "Log in");
