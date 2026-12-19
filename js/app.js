@@ -8,6 +8,7 @@
      #/creator/:id          filmmaker / studio channel
      #/collection/:id
      #/filmmakers           pitch page for creators
+     #/login  #/signup  #/account   optional viewer accounts (js/account.js)
    Privacy and terms are plain pages (privacy.html, terms.html)
    so search engines and ad networks can read them.
    ========================================================== */
@@ -61,6 +62,7 @@
   }
   function saveHistory(h) {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(h)); } catch (e) { /* private mode or storage full */ }
+    if (window.BridgeAccount) window.BridgeAccount.historyChanged();
   }
   function updateHistory(id, patch) {
     const h = loadHistory();
@@ -739,6 +741,101 @@
     setTitle("Not found");
   }
 
+  /* ---------- Accounts (optional; watching never needs one) ---------- */
+  const ACC = window.BridgeAccount || { enabled: false };
+
+  function authForm(mode) {
+    if (ACC.enabled && !ACC.checked) { app.innerHTML = '<div class="wrap empty"><p>Loading…</p></div>'; return; }
+    if (ACC.user) { location.replace("#/account"); return; }
+    const signup = mode === "signup";
+    app.innerHTML = `
+      <div class="wrap auth">
+        <form class="auth-card" id="auth-form" novalidate>
+          <span class="eyebrow">${signup ? "Create account" : "Log in"}</span>
+          <h1>${signup ? "Join Bridge" : "Welcome back"}</h1>
+          <p class="muted">${signup
+            ? "An account saves your Continue watching list so it follows you to any device. You never need one to watch."
+            : "Log in to pick up your films on any device."}</p>
+          <label>Email<input type="email" name="email" autocomplete="email" required></label>
+          <label>Password<input type="password" name="password" minlength="8" autocomplete="${signup ? "new-password" : "current-password"}" required></label>
+          ${signup ? '<p class="hint">At least 8 characters.</p>' : ""}
+          <p class="auth-msg" id="auth-msg" role="status" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">${signup ? "Create account" : "Log in"}</button>
+          <p class="auth-switch">${signup
+            ? 'Already have an account? <a href="#/login">Log in</a>'
+            : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
+        </form>
+      </div>`;
+    setTitle(signup ? "Create account" : "Log in");
+    const form = document.getElementById("auth-form"), msg = document.getElementById("auth-msg");
+    if (!ACC.enabled) { msg.textContent = "Accounts aren't switched on yet."; form.querySelector("button").disabled = true; return; }
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = form.email.value.trim(), password = form.password.value, btn = form.querySelector("button");
+      msg.className = "auth-msg";
+      if (!/^\S+@\S+\.\S+$/.test(email)) { msg.textContent = "Enter a valid email address."; return; }
+      if (password.length < 8) { msg.textContent = signup ? "Use a password of at least 8 characters." : "Enter your password."; return; }
+      btn.disabled = true; msg.textContent = signup ? "Creating your account…" : "Logging in…";
+      try {
+        if (signup) {
+          const r = await ACC.signUp(email, password);
+          if (r.needsConfirm) {
+            form.innerHTML = `<span class="eyebrow">Almost there</span><h1>Check your email</h1>
+              <p class="muted">We sent a link to ${esc(email)}. Open it to confirm your account, then log in.</p>
+              <a class="btn btn-primary" href="#/login">Go to log in</a>`;
+            return;
+          }
+        } else {
+          await ACC.logIn(email, password);
+        }
+        location.hash = "#/account";
+      } catch (err) {
+        msg.className = "auth-msg error"; msg.textContent = err.message; btn.disabled = false;
+      }
+    });
+  }
+
+  function viewAccount() {
+    if (ACC.enabled && !ACC.checked) { app.innerHTML = '<div class="wrap empty"><p>Loading your account…</p></div>'; setTitle("Your account"); return; }
+    if (!ACC.enabled || !ACC.user) { location.replace("#/login"); return; }
+    app.innerHTML = `
+      <div class="wrap auth">
+        <div class="auth-card">
+          <span class="eyebrow">Your account</span>
+          <h1>You're logged in</h1>
+          <p class="muted">Signed in as <strong>${esc(ACC.user.email)}</strong>. Your Continue watching list is saved to this account.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#/">Browse films</a>
+            <button class="btn btn-ghost" type="button" id="logout">Log out</button>
+          </div>
+        </div>
+      </div>`;
+    setTitle("Your account");
+    document.getElementById("logout").addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await ACC.logOut(); } catch (err) { /* already signed out */ }
+      location.hash = "#/";
+    });
+  }
+
+  const accountLink = document.getElementById("account-link");
+  function updateAccountLink() {
+    if (!accountLink) return;
+    accountLink.hidden = !ACC.enabled;
+    accountLink.textContent = ACC.user ? "Account" : "Log in";
+    accountLink.href = ACC.user ? "#/account" : "#/login";
+  }
+  if (ACC.enabled) {
+    ACC.onChange(() => {
+      updateAccountLink();
+      const key = (location.hash.replace(/^#\/?/, "").split(/[/?]/)[0]) || "";
+      if (["login", "signup", "account"].includes(key)) route();
+    });
+    window.addEventListener("bridge:history", () => { if (!location.hash || location.hash === "#/") route(); });
+    ACC.start();
+  }
+  updateAccountLink();
+
   /* ---------- Router ---------- */
   function setTitle(t) { document.title = t ? `${t} — Bridge` : "Bridge — Independent films, curated"; }
 
@@ -766,6 +863,9 @@
       case "contact": viewFilmmakers(); break;
       case "privacy": location.replace("privacy.html"); return;
       case "terms": location.replace("terms.html"); return;
+      case "login": authForm("login"); break;
+      case "signup": authForm("signup"); break;
+      case "account": viewAccount(); break;
       default: viewNotFound();
     }
     window.scrollTo(0, 0);

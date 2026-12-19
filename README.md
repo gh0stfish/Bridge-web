@@ -31,6 +31,7 @@ Before you list a film, check that **embedding is turned on** for that video (Yo
 | `js/data.js` | The catalogue: films, creators, collections |
 | `js/app.js` | Pages, filtering, search, YouTube player |
 | `js/config.js` | Contact email, analytics and ad IDs (all blank until you sign up) |
+| `js/account.js` | Optional viewer log in (Supabase). Watching never needs an account |
 | `js/site.js` | Loads analytics and the home-page ad only when IDs are set |
 | `privacy.html`, `terms.html` | Privacy policy and terms of use |
 | `404.html` | Sends old or broken links back to the site |
@@ -59,3 +60,11 @@ Paste IDs into `js/config.js`. Nothing loads while a value is blank.
 - Turn on Google's consent message (Privacy & messaging in AdSense) for visitors from Europe and the UK.
 
 The privacy policy already covers Google's ad cookies and analytics. Update its "Last updated" date if you change it.
+
+## Viewer accounts
+
+Log in and Create account (`#/login`, `#/signup`, `#/account`) use Bridge's own Supabase project ("Bridge"), separate from Floats ID. The address and publishable key are in `js/config.js`. A logged-in viewer's Continue watching list is saved in the `viewer_history` table, so it follows them to other devices. No film ever needs an account.
+
+In the Supabase dashboard (Bridge project, Authentication, URL Configuration), keep **Site URL** set to Bridge's current address and add it under **Redirect URLs**. Change both when Bridge moves to its own domain; the site itself needs no change.
+
+Supabase's built-in email only reaches members of your Supabase team, a few emails an hour. Until you add your own email sender (Authentication, Emails, SMTP Settings, for example with your domain email), either turn **Confirm email** off (Authentication, Sign In / Providers, Email) or viewers won't get their confirmation link.

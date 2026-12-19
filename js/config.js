@@ -24,4 +24,10 @@ window.BRIDGE_CONFIG = {
   adsenseClient: "",
   // The ad unit's slot ID from AdSense > Ads > By ad unit, looks like "1234567890":
   adsenseHomeSlot: "",
+
+  // ---- Viewer accounts (optional log in; films never need one) ----
+  // Bridge's own Supabase project, kept separate from Floats ID.
+  // The publishable key is meant to be public. Leave both "" to hide Log in.
+  supabaseUrl: "https://oyelgwqrjcfctbdtmyyq.supabase.co",
+  supabaseKey: "sb_publishable_YpgF1i0O6HQUNfH8ZUVmIA_2rnfYlDU",
 };
