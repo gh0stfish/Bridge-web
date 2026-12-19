@@ -782,7 +782,8 @@
             ? 'Already have an account? <a href="#/login">Log in</a>'
             : 'New to Bridge? <a href="#/signup">Create an account</a>'}</p>
         </form>
-      </div>`;
+      </div>
+      ${row("Watch free now", films.filter((f) => f.runtime >= 12).sort((x, y) => y.runtime - x.runtime).slice(0, 6))}`;
     setTitle(signup ? "Create account" : "Log in");
     const form = document.getElementById("auth-form"), msg = document.getElementById("auth-msg");
     // Show / hide button (eye) on every password box.
