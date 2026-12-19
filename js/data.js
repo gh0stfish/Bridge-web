@@ -97,6 +97,14 @@ window.BRIDGE_DATA = {
       youtube: "https://www.youtube.com/@Nelsonconcepts",
       avatar: "",
       bio: "Short films by Isaiah Peter-nelson, many of them shot on a phone."
+    },
+    {
+      id: "alternative-vibe-studio",
+      name: "Alternative Vibe Studio",
+      location: "",
+      youtube: "https://www.youtube.com/@AlternativeVibestudio",
+      avatar: "",
+      bio: "Independent studio making original Yoruba feature films."
     }
   ],
 
@@ -273,6 +281,40 @@ window.BRIDGE_DATA = {
       featured: false,
       youtube: "https://www.youtube.com/watch?v=sxtMzp9CPiM",
       synopsis: "Produced and directed by Festus Destiny. If dreams had legs, would yours run wild? A story about hope, grief and finding happiness."
+    },
+    {
+      id: "okan-meta",
+      title: "Okan Meta",
+      year: 2026,
+      runtime: 70,
+      rating: "",
+      languages: ["Yoruba"],
+      genres: ["Drama", "Romance"],
+      cast: ["Abiola Adebayo", "Seliat Adebowale", "Adeyemo Bowale Adeyanju"],
+      director: "",
+      crew: [],
+      creator: "alternative-vibe-studio",
+      collections: ["in-our-languages"],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=URGL9Lgu1CI",
+      synopsis: "Three people caught in a love triangle try to find their way through love's tangled web."
+    },
+    {
+      id: "fatherhood",
+      title: "Fatherhood",
+      year: 2026,
+      runtime: 71,
+      rating: "",
+      languages: ["Yoruba"],
+      genres: ["Drama"],
+      cast: ["Ronke Odusanya", "Rotimi Salami", "Taiwo Ibikunle", "Mimisola Daniel"],
+      director: "Afeez Balogun",
+      crew: [{ role: "Writer", name: "Bowale Adeyanju" }, { role: "Producer", name: "Bowale Adeyanju" }, { role: "Cinematographer", name: "Happyness" }, { role: "Editor", name: "Goddayedit" }],
+      creator: "alternative-vibe-studio",
+      collections: ["in-our-languages"],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=fQQpypKUjQ8",
+      synopsis: "A mother is buried and a father comes home, but the danger never left."
     }
   ]
 };
