@@ -106,6 +106,14 @@ window.BRIDGE_DATA = {
       youtube: "https://www.youtube.com/@AlternativeVibestudio",
       avatar: "",
       bio: "Independent studio making original Yoruba feature films."
+    },
+    {
+      id: "nolly-plus-tv",
+      name: "Nolly Plus TV",
+      location: "",
+      youtube: "https://www.youtube.com/@NollyPlusTv",
+      avatar: "",
+      bio: "New Nollywood releases and remastered classics from Ifeanyi Ikpoenyi's Nolly Plus TV."
     }
   ],
 
@@ -328,6 +336,42 @@ window.BRIDGE_DATA = {
       featured: true,
       youtube: "https://www.youtube.com/watch?v=fQQpypKUjQ8",
       synopsis: "A mother is buried and a father comes home, but the danger never left."
+    },
+    {
+      id: "life-after-holidays",
+      added: "2026-12-23",
+      title: "Life After Holidays",
+      year: 2026,
+      runtime: 114,
+      rating: "",
+      languages: [],
+      genres: ["Drama"],
+      cast: [],
+      director: "",
+      crew: [],
+      creator: "nolly-plus-tv",
+      collections: [],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=su5LqMQ9PhI",
+      synopsis: "At a secondary school, an unexpected pregnancy, an online romance gone wrong and a fake illness scam pull students and a teacher into trouble."
+    },
+    {
+      id: "war-in-the-church",
+      added: "2026-12-23",
+      title: "War in the Church",
+      year: "",
+      runtime: 109,
+      rating: "",
+      languages: [],
+      genres: ["Drama", "Thriller"],
+      cast: ["Kenneth Okonkwo"],
+      director: "Ifeanyi Ikpoenyi",
+      crew: [{ role: "Producer", name: "Ifeanyi Ikpoenyi" }],
+      creator: "nolly-plus-tv",
+      collections: [],
+      featured: false,
+      youtube: "https://www.youtube.com/watch?v=ApUGPc-EvTA",
+      synopsis: "A remastered Nollywood classic. A powerful mega-church bishop uses his spiritual authority to prey on his own congregation, until a grieving family declares war for justice."
     }
   ]
 };
